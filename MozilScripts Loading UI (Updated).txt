@@ -1,0 +1,1052 @@
+task.wait(3.5)
+
+-- Services
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local CoreGui = game:GetService("CoreGui")
+local RunService = game:GetService("RunService")
+
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer and LocalPlayer:FindFirstChildOfClass("PlayerGui")
+
+-- Safely parent the UI (CoreGui for executors, fallback to PlayerGui)
+local TargetParent = gethui and gethui() or CoreGui or PlayerGui
+
+-- Remove existing instance if re-executed
+if TargetParent:FindFirstChild("DarlingLoadingUI") then
+	TargetParent:FindFirstChild("DarlingLoadingUI"):Destroy()
+end
+
+-- Create ScreenGui
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "DarlingLoadingUI"
+ScreenGui.IgnoreGuiInset = true
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.Parent = TargetParent
+
+-- Fullscreen Black Background
+local BlackBackdrop = Instance.new("Frame")
+BlackBackdrop.Name = "BlackBackdrop"
+BlackBackdrop.Size = UDim2.new(1, 0, 1, 0)
+BlackBackdrop.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+BlackBackdrop.BackgroundTransparency = 1
+BlackBackdrop.BorderSizePixel = 0
+BlackBackdrop.ZIndex = 1
+BlackBackdrop.Parent = ScreenGui
+
+-- Main Container (850x420 reference size, scaled down cleanly so it never fills the screen)
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 850, 0, 420)
+MainFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
+MainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+MainFrame.BackgroundColor3 = Color3.fromRGB(5, 8, 12)
+MainFrame.BorderSizePixel = 0
+MainFrame.ClipsDescendants = true
+MainFrame.ZIndex = 2
+MainFrame.Parent = BlackBackdrop
+
+-- Script UI Wallpaper (Asset ID: 87941492965762)
+local WallpaperImage = Instance.new("ImageLabel")
+WallpaperImage.Name = "WallpaperImage"
+WallpaperImage.Size = UDim2.new(1, 0, 1, 0)
+WallpaperImage.Position = UDim2.new(0, 0, 0, 0)
+WallpaperImage.BackgroundTransparency = 1
+WallpaperImage.Image = "rbxassetid://87941492965762"
+WallpaperImage.ScaleType = Enum.ScaleType.Crop
+WallpaperImage.ImageTransparency = 0.25
+WallpaperImage.ZIndex = 2
+WallpaperImage.Parent = MainFrame
+
+local WallpaperTint = Instance.new("Frame")
+WallpaperTint.Name = "WallpaperTint"
+WallpaperTint.Size = UDim2.new(1, 0, 1, 0)
+WallpaperTint.BackgroundColor3 = Color3.fromRGB(4, 8, 14)
+WallpaperTint.BackgroundTransparency = 0.45
+WallpaperTint.BorderSizePixel = 0
+WallpaperTint.ZIndex = 2
+WallpaperTint.Parent = MainFrame
+
+local AspectRatio = Instance.new("UIAspectRatioConstraint")
+AspectRatio.AspectRatio = 2.02
+AspectRatio.AspectType = Enum.AspectType.FitWithinMaxSize
+AspectRatio.Parent = MainFrame
+
+local BASE_SCALE = 0.62
+local UIScale = Instance.new("UIScale")
+UIScale.Scale = 0.45
+UIScale.Parent = MainFrame
+
+local function UpdateResponsiveScale()
+	local viewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
+	local fitW = (viewport.X * 0.72) / 850
+	local fitH = (viewport.Y * 0.68) / 420
+	return math.clamp(math.min(BASE_SCALE, fitW, fitH), 0.35, 0.75)
+end
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 24)
+MainCorner.Parent = MainFrame
+
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Color = Color3.fromRGB(0, 145, 255)
+MainStroke.Thickness = 2.2
+MainStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+MainStroke.Parent = MainFrame
+
+-- Ambient Blue Glow behind card
+local OuterGlow = Instance.new("ImageLabel")
+OuterGlow.Name = "OuterGlow"
+OuterGlow.Size = UDim2.new(1, 50, 1, 50)
+OuterGlow.Position = UDim2.new(0.5, 0, 0.5, 0)
+OuterGlow.AnchorPoint = Vector2.new(0.5, 0.5)
+OuterGlow.BackgroundTransparency = 1
+OuterGlow.Image = "rbxassetid://5028857084"
+OuterGlow.ImageColor3 = Color3.fromRGB(0, 130, 255)
+OuterGlow.ImageTransparency = 0.72
+OuterGlow.ScaleType = Enum.ScaleType.Slice
+OuterGlow.SliceCenter = Rect.new(24, 24, 276, 276)
+OuterGlow.ZIndex = 1
+OuterGlow.Parent = MainFrame
+
+-- Top Header Section
+local LogoBox = Instance.new("Frame")
+LogoBox.Name = "LogoBox"
+LogoBox.Size = UDim2.new(0, 62, 0, 62)
+LogoBox.Position = UDim2.new(0, 32, 0, 28)
+LogoBox.BackgroundColor3 = Color3.fromRGB(8, 14, 22)
+LogoBox.BorderSizePixel = 0
+LogoBox.ZIndex = 3
+LogoBox.Parent = MainFrame
+
+local LogoCorner = Instance.new("UICorner")
+LogoCorner.CornerRadius = UDim.new(0, 14)
+LogoCorner.Parent = LogoBox
+
+local LogoStroke = Instance.new("UIStroke")
+LogoStroke.Color = Color3.fromRGB(25, 65, 110)
+LogoStroke.Thickness = 1.5
+LogoStroke.Parent = LogoBox
+
+local LogoImage = Instance.new("ImageLabel")
+LogoImage.Name = "LogoImage"
+LogoImage.Size = UDim2.new(0.82, 0, 0.82, 0)
+LogoImage.Position = UDim2.new(0.5, 0, 0.5, 0)
+LogoImage.AnchorPoint = Vector2.new(0.5, 0.5)
+LogoImage.BackgroundTransparency = 1
+LogoImage.Image = "rbxassetid://134479467986268"
+LogoImage.ScaleType = Enum.ScaleType.Fit
+LogoImage.ZIndex = 4
+LogoImage.Parent = LogoBox
+
+local LogoImageCorner = Instance.new("UICorner")
+LogoImageCorner.CornerRadius = UDim.new(0, 10)
+LogoImageCorner.Parent = LogoImage
+
+-- Title & Subtitle
+local TitleLabel = Instance.new("TextLabel")
+TitleLabel.Name = "TitleLabel"
+TitleLabel.Size = UDim2.new(0, 300, 0, 32)
+TitleLabel.Position = UDim2.new(0, 112, 0, 30)
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.Text = "MozilScripts"
+TitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+TitleLabel.Font = Enum.Font.GothamBold
+TitleLabel.TextSize = 26
+TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+TitleLabel.ZIndex = 3
+TitleLabel.Parent = MainFrame
+
+local SubTitleLabel = Instance.new("TextLabel")
+SubTitleLabel.Name = "SubTitleLabel"
+SubTitleLabel.Size = UDim2.new(0, 300, 0, 20)
+SubTitleLabel.Position = UDim2.new(0, 112, 0, 64)
+SubTitleLabel.BackgroundTransparency = 1
+SubTitleLabel.Text = ""
+SubTitleLabel.TextColor3 = Color3.fromRGB(145, 158, 175)
+SubTitleLabel.Font = Enum.Font.GothamMedium
+SubTitleLabel.TextSize = 13
+SubTitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+SubTitleLabel.ZIndex = 3
+SubTitleLabel.Parent = MainFrame
+
+-- Top Right Status Pill
+local StatusPill = Instance.new("Frame")
+StatusPill.Name = "StatusPill"
+StatusPill.Size = UDim2.new(0, 170, 0, 42)
+StatusPill.Position = UDim2.new(1, -202, 0, 36)
+StatusPill.BackgroundColor3 = Color3.fromRGB(10, 18, 28)
+StatusPill.BorderSizePixel = 0
+StatusPill.ZIndex = 3
+StatusPill.Parent = MainFrame
+
+local PillCorner = Instance.new("UICorner")
+PillCorner.CornerRadius = UDim.new(1, 0)
+PillCorner.Parent = StatusPill
+
+local PillStroke = Instance.new("UIStroke")
+PillStroke.Color = Color3.fromRGB(28, 45, 68)
+PillStroke.Thickness = 1.2
+PillStroke.Parent = StatusPill
+
+local StatusDot = Instance.new("Frame")
+StatusDot.Name = "StatusDot"
+StatusDot.Size = UDim2.new(0, 10, 0, 10)
+StatusDot.Position = UDim2.new(0, 20, 0.5, 0)
+StatusDot.AnchorPoint = Vector2.new(0, 0.5)
+StatusDot.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+StatusDot.BorderSizePixel = 0
+StatusDot.ZIndex = 4
+StatusDot.Parent = StatusPill
+
+local DotCorner = Instance.new("UICorner")
+DotCorner.CornerRadius = UDim.new(1, 0)
+DotCorner.Parent = StatusDot
+
+local PillText = Instance.new("TextLabel")
+PillText.Name = "PillText"
+PillText.Size = UDim2.new(1, -40, 1, 0)
+PillText.Position = UDim2.new(0, 38, 0, 0)
+PillText.BackgroundTransparency = 1
+PillText.Text = "CONFIG SETUP"
+PillText.TextColor3 = Color3.fromRGB(0, 175, 255)
+PillText.Font = Enum.Font.GothamBold
+PillText.TextSize = 13
+PillText.TextXAlignment = Enum.TextXAlignment.Left
+PillText.ZIndex = 4
+PillText.Parent = StatusPill
+
+-- ============================================================================
+-- PRE-LOADING SETUP SECTION
+-- ============================================================================
+local SetupContainer = Instance.new("Frame")
+SetupContainer.Name = "SetupContainer"
+SetupContainer.Size = UDim2.new(1, -64, 1, -124)
+SetupContainer.Position = UDim2.new(0, 32, 0, 108)
+SetupContainer.BackgroundTransparency = 1
+SetupContainer.ZIndex = 3
+SetupContainer.Parent = MainFrame
+
+local OptionsCard = Instance.new("Frame")
+OptionsCard.Name = "OptionsCard"
+OptionsCard.Size = UDim2.new(1, 0, 0, 196)
+OptionsCard.Position = UDim2.new(0, 0, 0, 0)
+OptionsCard.BackgroundColor3 = Color3.fromRGB(9, 13, 19)
+OptionsCard.BackgroundTransparency = 0.22
+OptionsCard.BorderSizePixel = 0
+OptionsCard.ZIndex = 3
+OptionsCard.Parent = SetupContainer
+
+local OptionsCorner = Instance.new("UICorner")
+OptionsCorner.CornerRadius = UDim.new(0, 16)
+OptionsCorner.Parent = OptionsCard
+
+local OptionsStroke = Instance.new("UIStroke")
+OptionsStroke.Color = Color3.fromRGB(22, 34, 50)
+OptionsStroke.Thickness = 1.2
+OptionsStroke.Parent = OptionsCard
+
+local OptionsHeader = Instance.new("TextLabel")
+OptionsHeader.Name = "OptionsHeader"
+OptionsHeader.Size = UDim2.new(1, -32, 0, 24)
+OptionsHeader.Position = UDim2.new(0, 16, 0, 12)
+OptionsHeader.BackgroundTransparency = 1
+OptionsHeader.Text = "SELECT OPTIONS (OFF / ON)"
+OptionsHeader.TextColor3 = Color3.fromRGB(145, 158, 175)
+OptionsHeader.Font = Enum.Font.GothamBold
+OptionsHeader.TextSize = 13
+OptionsHeader.TextXAlignment = Enum.TextXAlignment.Left
+OptionsHeader.ZIndex = 4
+OptionsHeader.Parent = OptionsCard
+
+local OptionsGrid = Instance.new("Frame")
+OptionsGrid.Name = "OptionsGrid"
+OptionsGrid.Size = UDim2.new(1, -32, 0, 140)
+OptionsGrid.Position = UDim2.new(0, 16, 0, 42)
+OptionsGrid.BackgroundTransparency = 1
+OptionsGrid.ZIndex = 4
+OptionsGrid.Parent = OptionsCard
+
+local GridLayout = Instance.new("UIGridLayout")
+GridLayout.CellSize = UDim2.new(0.5, -8, 0, 62)
+GridLayout.CellPadding = UDim2.new(0, 16, 0, 16)
+GridLayout.SortOrder = Enum.SortOrder.LayoutOrder
+GridLayout.Parent = OptionsGrid
+
+local SelectedOptions = {
+	AutoAddBestFruit = false,
+	ForceAccept = false,
+	FreezeOppositeScreen = false,
+	ServerLag = false
+}
+
+local FirstConfirmEnabled = false
+local ConfirmStepBtn
+local AreYouSureFrame
+local AreYouSureBtn
+local FinalConfirmBtn
+local FinalConfirmEnabled = false
+local countdownThread = nil
+local StartLoadingSequence
+
+local function HasAnyOptionEnabled()
+	for _, enabled in pairs(SelectedOptions) do
+		if enabled then
+			return true
+		end
+	end
+	return false
+end
+
+local function RefreshFirstConfirmState()
+	FirstConfirmEnabled = HasAnyOptionEnabled()
+	if not ConfirmStepBtn then return end
+
+	if FirstConfirmEnabled then
+		ConfirmStepBtn.BackgroundColor3 = Color3.fromRGB(0, 145, 255)
+		ConfirmStepBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+		ConfirmStepBtn.Text = "CONFIRM"
+	else
+		ConfirmStepBtn.BackgroundColor3 = Color3.fromRGB(16, 23, 34)
+		ConfirmStepBtn.TextColor3 = Color3.fromRGB(95, 110, 128)
+		ConfirmStepBtn.Text = "CONFIRM (DISABLED)"
+	end
+end
+
+local function CreateOptionToggle(key, labelText, order)
+	local row = Instance.new("TextButton")
+	row.Name = key .. "Row"
+	row.LayoutOrder = order
+	row.BackgroundColor3 = Color3.fromRGB(13, 20, 30)
+	row.BackgroundTransparency = 0.12
+	row.BorderSizePixel = 0
+	row.Text = ""
+	row.AutoButtonColor = false
+	row.ZIndex = 5
+	row.Parent = OptionsGrid
+
+	local rowCorner = Instance.new("UICorner")
+	rowCorner.CornerRadius = UDim.new(0, 12)
+	rowCorner.Parent = row
+
+	local rowStroke = Instance.new("UIStroke")
+	rowStroke.Color = Color3.fromRGB(26, 42, 64)
+	rowStroke.Thickness = 1.1
+	rowStroke.Parent = row
+
+	local nameLabel = Instance.new("TextLabel")
+	nameLabel.Size = UDim2.new(1, -110, 1, 0)
+	nameLabel.Position = UDim2.new(0, 14, 0, 0)
+	nameLabel.BackgroundTransparency = 1
+	nameLabel.Text = labelText
+	nameLabel.TextColor3 = Color3.fromRGB(225, 235, 248)
+	nameLabel.Font = Enum.Font.GothamBold
+	nameLabel.TextSize = 14
+	nameLabel.TextXAlignment = Enum.TextXAlignment.Left
+	nameLabel.ZIndex = 6
+	nameLabel.Parent = row
+
+	local stateBadge = Instance.new("TextLabel")
+	stateBadge.Name = "StateBadge"
+	stateBadge.Size = UDim2.new(0, 82, 0, 36)
+	stateBadge.Position = UDim2.new(1, -94, 0.5, 0)
+	stateBadge.AnchorPoint = Vector2.new(0, 0.5)
+	stateBadge.BackgroundColor3 = Color3.fromRGB(20, 28, 40)
+	stateBadge.Text = "OFF"
+	stateBadge.TextColor3 = Color3.fromRGB(145, 160, 180)
+	stateBadge.Font = Enum.Font.GothamBold
+	stateBadge.TextSize = 13
+	stateBadge.ZIndex = 6
+	stateBadge.Parent = row
+
+	local badgeCorner = Instance.new("UICorner")
+	badgeCorner.CornerRadius = UDim.new(0, 9)
+	badgeCorner.Parent = stateBadge
+
+	local function handleToggle()
+		SelectedOptions[key] = not SelectedOptions[key]
+		local isOn = SelectedOptions[key]
+
+		if isOn then
+			stateBadge.Text = "ON"
+			stateBadge.BackgroundColor3 = Color3.fromRGB(0, 165, 255)
+			stateBadge.TextColor3 = Color3.fromRGB(255, 255, 255)
+			row.BackgroundColor3 = Color3.fromRGB(14, 28, 46)
+			rowStroke.Color = Color3.fromRGB(0, 155, 255)
+		else
+			stateBadge.Text = "OFF"
+			stateBadge.BackgroundColor3 = Color3.fromRGB(20, 28, 40)
+			stateBadge.TextColor3 = Color3.fromRGB(145, 160, 180)
+			row.BackgroundColor3 = Color3.fromRGB(13, 20, 30)
+			rowStroke.Color = Color3.fromRGB(26, 42, 64)
+		end
+
+		if AreYouSureFrame and AreYouSureFrame.Visible then
+			AreYouSureFrame.Visible = false
+			FinalConfirmEnabled = false
+		end
+
+		RefreshFirstConfirmState()
+	end
+
+	row.MouseButton1Click:Connect(handleToggle)
+end
+
+CreateOptionToggle("AutoAddBestFruit", "Auto Add Best Fruit", 1)
+CreateOptionToggle("ForceAccept", "Force Accept", 2)
+CreateOptionToggle("FreezeOppositeScreen", "Freeze Opposite Screen", 3)
+CreateOptionToggle("ServerLag", "Server Lag", 4)
+
+-- Bottom Row of SetupContainer
+local ActionBar = Instance.new("Frame")
+ActionBar.Name = "ActionBar"
+ActionBar.Size = UDim2.new(1, 0, 0, 84)
+ActionBar.Position = UDim2.new(0, 0, 1, -84)
+ActionBar.BackgroundTransparency = 1
+ActionBar.ZIndex = 4
+ActionBar.Parent = SetupContainer
+
+ConfirmStepBtn = Instance.new("TextButton")
+ConfirmStepBtn.Name = "ConfirmStepBtn"
+ConfirmStepBtn.Size = UDim2.new(0, 240, 0, 56)
+ConfirmStepBtn.Position = UDim2.new(0, 0, 0.5, 0)
+ConfirmStepBtn.AnchorPoint = Vector2.new(0, 0.5)
+ConfirmStepBtn.BackgroundColor3 = Color3.fromRGB(16, 23, 34)
+ConfirmStepBtn.Text = "CONFIRM (DISABLED)"
+ConfirmStepBtn.TextColor3 = Color3.fromRGB(95, 110, 128)
+ConfirmStepBtn.Font = Enum.Font.GothamBold
+ConfirmStepBtn.TextSize = 14
+ConfirmStepBtn.ZIndex = 5
+ConfirmStepBtn.Parent = ActionBar
+
+local ConfirmStepCorner = Instance.new("UICorner")
+ConfirmStepCorner.CornerRadius = UDim.new(0, 12)
+ConfirmStepCorner.Parent = ConfirmStepBtn
+
+local ConfirmStepStroke = Instance.new("UIStroke")
+ConfirmStepStroke.Color = Color3.fromRGB(30, 52, 78)
+ConfirmStepStroke.Thickness = 1.2
+ConfirmStepStroke.Parent = ConfirmStepBtn
+
+AreYouSureFrame = Instance.new("Frame")
+AreYouSureFrame.Name = "AreYouSureFrame"
+AreYouSureFrame.Size = UDim2.new(1, -258, 1, 0)
+AreYouSureFrame.Position = UDim2.new(0, 258, 0, 0)
+AreYouSureFrame.BackgroundColor3 = Color3.fromRGB(9, 13, 19)
+AreYouSureFrame.BackgroundTransparency = 0.22
+AreYouSureFrame.BorderSizePixel = 0
+AreYouSureFrame.Visible = false
+AreYouSureFrame.ZIndex = 5
+AreYouSureFrame.Parent = ActionBar
+
+local SureCorner = Instance.new("UICorner")
+SureCorner.CornerRadius = UDim.new(0, 14)
+SureCorner.Parent = AreYouSureFrame
+
+local SureStroke = Instance.new("UIStroke")
+SureStroke.Color = Color3.fromRGB(0, 145, 255)
+SureStroke.Thickness = 1.3
+SureStroke.Parent = AreYouSureFrame
+
+local AreYouSureBtn = Instance.new("TextButton")
+AreYouSureBtn.Name = "AreYouSureBtn"
+AreYouSureBtn.Size = UDim2.new(0, 210, 0, 52)
+AreYouSureBtn.Position = UDim2.new(0, 14, 0.5, 0)
+AreYouSureBtn.AnchorPoint = Vector2.new(0, 0.5)
+AreYouSureBtn.BackgroundColor3 = Color3.fromRGB(15, 24, 36)
+AreYouSureBtn.Text = "ARE YOU SURE?"
+AreYouSureBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+AreYouSureBtn.Font = Enum.Font.GothamBold
+AreYouSureBtn.TextSize = 14
+AreYouSureBtn.ZIndex = 6
+AreYouSureBtn.Parent = AreYouSureFrame
+
+local SureBtnCorner = Instance.new("UICorner")
+SureBtnCorner.CornerRadius = UDim.new(0, 10)
+SureBtnCorner.Parent = AreYouSureBtn
+
+FinalConfirmBtn = Instance.new("TextButton")
+FinalConfirmBtn.Name = "FinalConfirmBtn"
+FinalConfirmBtn.Size = UDim2.new(0, 224, 0, 52)
+FinalConfirmBtn.Position = UDim2.new(1, -14, 0.5, 0)
+FinalConfirmBtn.AnchorPoint = Vector2.new(1, 0.5)
+FinalConfirmBtn.BackgroundColor3 = Color3.fromRGB(16, 23, 34)
+FinalConfirmBtn.Text = "CONFIRM (5S)"
+FinalConfirmBtn.TextColor3 = Color3.fromRGB(95, 110, 128)
+FinalConfirmBtn.Font = Enum.Font.GothamBold
+FinalConfirmBtn.TextSize = 14
+FinalConfirmBtn.ZIndex = 6
+FinalConfirmBtn.Parent = AreYouSureFrame
+
+local FinalBtnCorner = Instance.new("UICorner")
+FinalBtnCorner.CornerRadius = UDim.new(0, 10)
+FinalBtnCorner.Parent = FinalConfirmBtn
+
+-- ============================================================================
+-- STATUS CHECK SPINNER OVERLAY
+-- ============================================================================
+local StatusCheckFrame = Instance.new("Frame")
+StatusCheckFrame.Name = "StatusCheckFrame"
+StatusCheckFrame.Size = UDim2.new(1, -64, 1, -124)
+StatusCheckFrame.Position = UDim2.new(0, 32, 0, 108)
+StatusCheckFrame.BackgroundColor3 = Color3.fromRGB(9, 13, 19)
+StatusCheckFrame.BackgroundTransparency = 0.25
+StatusCheckFrame.BorderSizePixel = 0
+StatusCheckFrame.Visible = false
+StatusCheckFrame.ZIndex = 6
+StatusCheckFrame.Parent = MainFrame
+
+local StatusCheckCorner = Instance.new("UICorner")
+StatusCheckCorner.CornerRadius = UDim.new(0, 16)
+StatusCheckCorner.Parent = StatusCheckFrame
+
+local StatusCheckStroke = Instance.new("UIStroke")
+StatusCheckStroke.Color = Color3.fromRGB(0, 145, 255)
+StatusCheckStroke.Thickness = 1.3
+StatusCheckStroke.Parent = StatusCheckFrame
+
+local CheckWheel = Instance.new("Frame")
+CheckWheel.Name = "CheckWheel"
+CheckWheel.Size = UDim2.new(0, 64, 0, 64)
+CheckWheel.Position = UDim2.new(0.5, 0, 0.5, -24)
+CheckWheel.AnchorPoint = Vector2.new(0.5, 0.5)
+CheckWheel.BackgroundTransparency = 1
+CheckWheel.ZIndex = 7
+CheckWheel.Parent = StatusCheckFrame
+
+local CheckWheelCorner = Instance.new("UICorner")
+CheckWheelCorner.CornerRadius = UDim.new(1, 0)
+CheckWheelCorner.Parent = CheckWheel
+
+local CheckWheelStroke = Instance.new("UIStroke")
+CheckWheelStroke.Color = Color3.fromRGB(0, 175, 255)
+CheckWheelStroke.Thickness = 5
+CheckWheelStroke.Parent = CheckWheel
+
+local CheckWheelGradient = Instance.new("UIGradient")
+CheckWheelGradient.Transparency = NumberSequence.new({
+	NumberSequenceKeypoint.new(0, 0),
+	NumberSequenceKeypoint.new(0.7, 0.85),
+	NumberSequenceKeypoint.new(1, 1)
+})
+CheckWheelGradient.Parent = CheckWheelStroke
+
+local CheckStatusLabel = Instance.new("TextLabel")
+CheckStatusLabel.Name = "CheckStatusLabel"
+CheckStatusLabel.Size = UDim2.new(1, -40, 0, 32)
+CheckStatusLabel.Position = UDim2.new(0.5, 0, 0.5, 34)
+CheckStatusLabel.AnchorPoint = Vector2.new(0.5, 0.5)
+CheckStatusLabel.BackgroundTransparency = 1
+CheckStatusLabel.Text = "checking script status"
+CheckStatusLabel.TextColor3 = Color3.fromRGB(235, 245, 255)
+CheckStatusLabel.Font = Enum.Font.GothamBold
+CheckStatusLabel.TextSize = 18
+CheckStatusLabel.ZIndex = 7
+CheckStatusLabel.Parent = StatusCheckFrame
+
+-- ============================================================================
+-- LOADING SECTION
+-- ============================================================================
+local HeroTitle = Instance.new("TextLabel")
+HeroTitle.Name = "HeroTitle"
+HeroTitle.Size = UDim2.new(0, 560, 0, 44)
+HeroTitle.Position = UDim2.new(0, 32, 0, 132)
+HeroTitle.BackgroundTransparency = 1
+HeroTitle.Text = "Initializing..."
+HeroTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+HeroTitle.Font = Enum.Font.GothamBold
+HeroTitle.TextSize = 36
+HeroTitle.TextXAlignment = Enum.TextXAlignment.Left
+HeroTitle.Visible = false
+HeroTitle.ZIndex = 3
+HeroTitle.Parent = MainFrame
+
+local HeroDesc = Instance.new("TextLabel")
+HeroDesc.Name = "HeroDesc"
+HeroDesc.Size = UDim2.new(0, 560, 0, 24)
+HeroDesc.Position = UDim2.new(0, 32, 0, 182)
+HeroDesc.BackgroundTransparency = 1
+HeroDesc.Text = "The script may take a few moments to load the first time you use it"
+HeroDesc.TextColor3 = Color3.fromRGB(160, 172, 188)
+HeroDesc.Font = Enum.Font.Gotham
+HeroDesc.TextSize = 15
+HeroDesc.TextXAlignment = Enum.TextXAlignment.Left
+HeroDesc.Visible = false
+HeroDesc.ZIndex = 3
+HeroDesc.Parent = MainFrame
+
+local ButterflyIcon = Instance.new("TextLabel")
+ButterflyIcon.Name = "ButterflyIcon"
+ButterflyIcon.Size = UDim2.new(0, 90, 0, 80)
+ButterflyIcon.Position = UDim2.new(1, -135, 0, 112)
+ButterflyIcon.BackgroundTransparency = 1
+ButterflyIcon.Text = "🦋"
+ButterflyIcon.TextColor3 = Color3.fromRGB(0, 150, 255)
+ButterflyIcon.TextSize = 68
+ButterflyIcon.Visible = false
+ButterflyIcon.ZIndex = 3
+ButterflyIcon.Parent = MainFrame
+
+local PhaseLabel = Instance.new("TextLabel")
+PhaseLabel.Name = "PhaseLabel"
+PhaseLabel.Size = UDim2.new(0, 130, 0, 22)
+PhaseLabel.Position = UDim2.new(1, -155, 0, 198)
+PhaseLabel.BackgroundTransparency = 1
+PhaseLabel.Text = "PHASE 1/5"
+PhaseLabel.TextColor3 = Color3.fromRGB(220, 230, 242)
+PhaseLabel.Font = Enum.Font.GothamBold
+PhaseLabel.TextSize = 14
+PhaseLabel.TextXAlignment = Enum.TextXAlignment.Center
+PhaseLabel.Visible = false
+PhaseLabel.ZIndex = 3
+PhaseLabel.Parent = MainFrame
+
+local SpinnerContainer = Instance.new("Frame")
+SpinnerContainer.Name = "SpinnerContainer"
+SpinnerContainer.Size = UDim2.new(0, 52, 0, 52)
+SpinnerContainer.Position = UDim2.new(0, 610, 0, 145)
+SpinnerContainer.BackgroundTransparency = 1
+SpinnerContainer.Visible = false
+SpinnerContainer.ZIndex = 4
+SpinnerContainer.Parent = MainFrame
+
+local SpinnerRing = Instance.new("Frame")
+SpinnerRing.Name = "SpinnerRing"
+SpinnerRing.Size = UDim2.new(1, 0, 1, 0)
+SpinnerRing.BackgroundTransparency = 1
+SpinnerRing.ZIndex = 4
+SpinnerRing.Parent = SpinnerContainer
+
+local SpinnerCorner = Instance.new("UICorner")
+SpinnerCorner.CornerRadius = UDim.new(1, 0)
+SpinnerCorner.Parent = SpinnerRing
+
+local SpinnerStroke = Instance.new("UIStroke")
+SpinnerStroke.Color = Color3.fromRGB(0, 175, 255)
+SpinnerStroke.Thickness = 4
+SpinnerStroke.Parent = SpinnerRing
+
+local SpinnerGradient = Instance.new("UIGradient")
+SpinnerGradient.Transparency = NumberSequence.new({
+	NumberSequenceKeypoint.new(0, 0),
+	NumberSequenceKeypoint.new(0.7, 0.85),
+	NumberSequenceKeypoint.new(1, 1)
+})
+SpinnerGradient.Parent = SpinnerStroke
+
+local ProgressBox = Instance.new("Frame")
+ProgressBox.Name = "ProgressBox"
+ProgressBox.Size = UDim2.new(1, -64, 0, 135)
+ProgressBox.Position = UDim2.new(0, 32, 1, -162)
+ProgressBox.BackgroundColor3 = Color3.fromRGB(9, 13, 19)
+ProgressBox.BackgroundTransparency = 0.22
+ProgressBox.BorderSizePixel = 0
+ProgressBox.Visible = false
+ProgressBox.ZIndex = 3
+ProgressBox.Parent = MainFrame
+
+local BoxCorner = Instance.new("UICorner")
+BoxCorner.CornerRadius = UDim.new(0, 16)
+BoxCorner.Parent = ProgressBox
+
+local BoxStroke = Instance.new("UIStroke")
+BoxStroke.Color = Color3.fromRGB(22, 34, 50)
+BoxStroke.Thickness = 1.2
+BoxStroke.Parent = ProgressBox
+
+local SysProgLabel = Instance.new("TextLabel")
+SysProgLabel.Name = "SysProgLabel"
+SysProgLabel.Size = UDim2.new(0, 260, 0, 22)
+SysProgLabel.Position = UDim2.new(0, 24, 0, 20)
+SysProgLabel.BackgroundTransparency = 1
+SysProgLabel.Text = "SYSTEM PROGRESS"
+SysProgLabel.TextColor3 = Color3.fromRGB(145, 158, 175)
+SysProgLabel.Font = Enum.Font.GothamBold
+SysProgLabel.TextSize = 14
+SysProgLabel.TextXAlignment = Enum.TextXAlignment.Left
+SysProgLabel.ZIndex = 4
+SysProgLabel.Parent = ProgressBox
+
+local PercentLabel = Instance.new("TextLabel")
+PercentLabel.Name = "PercentLabel"
+PercentLabel.Size = UDim2.new(0, 120, 0, 28)
+PercentLabel.Position = UDim2.new(1, -144, 0, 16)
+PercentLabel.BackgroundTransparency = 1
+PercentLabel.Text = "0%"
+PercentLabel.TextColor3 = Color3.fromRGB(0, 180, 255)
+PercentLabel.Font = Enum.Font.GothamBold
+PercentLabel.TextSize = 24
+PercentLabel.TextXAlignment = Enum.TextXAlignment.Right
+PercentLabel.ZIndex = 4
+PercentLabel.Parent = ProgressBox
+
+local BarTrack = Instance.new("Frame")
+BarTrack.Name = "BarTrack"
+BarTrack.Size = UDim2.new(1, -48, 0, 14)
+BarTrack.Position = UDim2.new(0, 24, 0, 60)
+BarTrack.BackgroundColor3 = Color3.fromRGB(16, 26, 38)
+BarTrack.BorderSizePixel = 0
+BarTrack.ZIndex = 4
+BarTrack.Parent = ProgressBox
+
+local TrackCorner = Instance.new("UICorner")
+TrackCorner.CornerRadius = UDim.new(1, 0)
+TrackCorner.Parent = BarTrack
+
+local BarFill = Instance.new("Frame")
+BarFill.Name = "BarFill"
+BarFill.Size = UDim2.new(0, 0, 1, 0)
+BarFill.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+BarFill.BorderSizePixel = 0
+BarFill.ZIndex = 5
+BarFill.Parent = BarTrack
+
+local FillCorner = Instance.new("UICorner")
+FillCorner.CornerRadius = UDim.new(1, 0)
+FillCorner.Parent = BarFill
+
+local FillGradient = Instance.new("UIGradient")
+FillGradient.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 130, 255)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(45, 205, 255))
+})
+FillGradient.Parent = BarFill
+
+local StatusTextLabel = Instance.new("TextLabel")
+StatusTextLabel.Name = "StatusTextLabel"
+StatusTextLabel.Size = UDim2.new(1, -120, 0, 22)
+StatusTextLabel.Position = UDim2.new(0, 24, 1, -38)
+StatusTextLabel.BackgroundTransparency = 1
+StatusTextLabel.Text = "Initializing..."
+StatusTextLabel.TextColor3 = Color3.fromRGB(160, 172, 188)
+StatusTextLabel.Font = Enum.Font.Gotham
+StatusTextLabel.TextSize = 14
+StatusTextLabel.TextXAlignment = Enum.TextXAlignment.Left
+StatusTextLabel.ZIndex = 4
+StatusTextLabel.Parent = ProgressBox
+
+local VersionLabel = Instance.new("TextLabel")
+VersionLabel.Name = "VersionLabel"
+VersionLabel.Size = UDim2.new(0, 80, 0, 22)
+VersionLabel.Position = UDim2.new(1, -104, 1, -38)
+VersionLabel.BackgroundTransparency = 1
+VersionLabel.Text = "V3.0"
+VersionLabel.TextColor3 = Color3.fromRGB(160, 172, 188)
+VersionLabel.Font = Enum.Font.GothamBold
+VersionLabel.TextSize = 14
+VersionLabel.TextXAlignment = Enum.TextXAlignment.Right
+VersionLabel.ZIndex = 4
+VersionLabel.Parent = ProgressBox
+
+-- ============================================================================
+-- SMOOTH PROGRESS & PACING ENGINE
+-- ============================================================================
+local activeBarTween = nil
+
+local function SetProgress(pct, tweenTime)
+	pct = math.clamp(pct, 0, 100)
+	local displayPct = math.floor(pct + 0.5)
+	PercentLabel.Text = tostring(displayPct) .. "%"
+
+	if activeBarTween then
+		activeBarTween:Cancel()
+	end
+
+	local duration = tweenTime or 0.22
+	activeBarTween = TweenService:Create(
+		BarFill,
+		TweenInfo.new(duration, Enum.EasingStyle.Sine, Enum.EasingDirection.Out),
+		{ Size = UDim2.new(pct / 100, 0, 1, 0) }
+	)
+	activeBarTween:Play()
+end
+
+-- Maps normalized progress t in [0, 1] using an ease-out curve (fast start, smooth deceleration)
+local function EaseOutCurve(t, power)
+	power = power or 1.45
+	return 1 - ((1 - math.clamp(t, 0, 1)) ^ power)
+end
+
+-- Maps normalized progress t in [0, 1] for Phase 5 so 80% of the phase completes at 180s (t = 0.6 of 300s)
+local function Phase5Curve(t)
+	t = math.clamp(t, 0, 1)
+	local splitT = 180 / 300 -- 0.60 (3 minutes out of 5 minutes)
+	local splitP = 0.80        -- 80% of the phase
+
+	if t <= splitT then
+		local localT = t / splitT
+		return splitP * (1 - ((1 - localT) ^ 1.35))
+	else
+		local localT = (t - splitT) / (1 - splitT)
+		return splitP + (1 - splitP) * (1 - ((1 - localT) ^ 1.75))
+	end
+end
+
+local function RunRealisticPhase(config)
+	PhaseLabel.Text = config.phaseText
+	HeroTitle.Text = config.heroTitle
+	SpinnerContainer.Visible = config.showSpinner or false
+
+	local startPct = config.startPct or 0
+	local endPct = config.endPct or 100
+	local totalDuration = config.duration
+	local statusList = config.statuses or { "Loading assets...", "Syncing data...", "Almost ready..." }
+
+	local statusIdx = 1
+	StatusTextLabel.Text = statusList[1]
+
+	local running = true
+	task.spawn(function()
+		while running and ScreenGui.Parent do
+			task.wait(math.random(12, 26) / 10)
+			if not running then break end
+			statusIdx = (statusIdx % #statusList) + 1
+			StatusTextLabel.Text = statusList[statusIdx]
+		end
+	end)
+
+	SetProgress(startPct, 0.25)
+
+	local elapsed = 0
+	while elapsed < totalDuration and ScreenGui.Parent do
+		-- Organic micro-pauses (0.2s - 0.8s) plus subtle speed fluctuation
+		local step = math.random(20, 80) / 100
+		if math.random(1, 5) == 1 then
+			step = step * (math.random(75, 130) / 100)
+		end
+
+		elapsed = math.min(totalDuration, elapsed + step)
+		local rawT = elapsed / totalDuration
+
+		local mappedT
+		if config.usePhase5Curve then
+			mappedT = Phase5Curve(rawT)
+		else
+			mappedT = EaseOutCurve(rawT, config.easePower or 1.4)
+		end
+
+		local currentPct = startPct + (endPct - startPct) * mappedT
+
+		if currentPct >= 90 and currentPct < 99 and #statusList > 0 then
+			StatusTextLabel.Text = "Almost ready..."
+		end
+
+		SetProgress(currentPct, math.clamp(step * 0.85, 0.16, 0.55))
+		task.wait(step)
+	end
+
+	running = false
+
+	-- Smart finish: glide smoothly to endPct without an abrupt freeze
+	if ScreenGui.Parent then
+		if endPct >= 99 then
+			StatusTextLabel.Text = "Almost ready..."
+			SetProgress(endPct, 0.65)
+			task.wait(0.65)
+		else
+			SetProgress(endPct, 0.35)
+			task.wait(0.35)
+		end
+	end
+end
+
+local loadingStarted = false
+StartLoadingSequence = function()
+	if loadingStarted then return end
+	loadingStarted = true
+
+	SetupContainer.Visible = false
+	PillText.Text = "CHECKING STATUS"
+	StatusCheckFrame.Visible = true
+
+	task.spawn(function()
+		task.wait(5)
+		if not ScreenGui.Parent then return end
+
+		StatusCheckFrame.Visible = false
+		PillText.Text = "IN PROGRESS"
+
+		HeroTitle.Visible = true
+		HeroDesc.Visible = true
+		ButterflyIcon.Visible = true
+		PhaseLabel.Visible = true
+		ProgressBox.Visible = true
+
+		SetProgress(0, 0.1)
+		task.wait(0.3)
+
+		-- Phase 1: 2 seconds
+		RunRealisticPhase({
+			phaseText = "PHASE 1/5",
+			heroTitle = "Initializing...",
+			startPct = 0,
+			endPct = 20,
+			duration = 2.0,
+			easePower = 1.35,
+			statuses = {
+				"Initializing...",
+				"Scanning active player UserIds...",
+				"Checking server ping & latency..."
+			}
+		})
+
+		-- Phase 2: 2 seconds
+		RunRealisticPhase({
+			phaseText = "PHASE 2/5",
+			heroTitle = "Loading assets...",
+			startPct = 20,
+			endPct = 40,
+			duration = 2.0,
+			easePower = 1.4,
+			statuses = {
+				"Loading assets...",
+				"Mapping workspace character models...",
+				"Preparing trade hooks..."
+			}
+		})
+
+		-- Phase 3: 4 seconds
+		RunRealisticPhase({
+			phaseText = "PHASE 3/5",
+			heroTitle = "Syncing data...",
+			startPct = 40,
+			endPct = 60,
+			duration = 4.0,
+			easePower = 1.45,
+			statuses = {
+				"Syncing data...",
+				"Decompiling server handshake...",
+				"Masking client memory signatures...",
+				"Disabling telemetry & flag logs..."
+			}
+		})
+
+		-- Phase 4: 5 seconds
+		RunRealisticPhase({
+			phaseText = "PHASE 4/5",
+			heroTitle = "Verifying Core Modules",
+			startPct = 60,
+			endPct = 75,
+			duration = 5.0,
+			easePower = 1.5,
+			showSpinner = true,
+			statuses = {
+				"Synchronizing encrypted threads...",
+				"Validating anti-cheat bypass...",
+				"Allocating script environment...",
+				"Stabilizing client hooks..."
+			}
+		})
+		SpinnerContainer.Visible = false
+
+		-- Phase 5: 300 seconds (5 minutes) total, with 80% of this phase complete in 180 seconds (3 minutes)
+		RunRealisticPhase({
+			phaseText = "PHASE 5/5",
+			heroTitle = "Finalizing System",
+			startPct = 75,
+			endPct = 100,
+			duration = 300,
+			usePhase5Curve = true,
+			statuses = {
+				"Fetching asset bundles...",
+				"Decrypting remote trade tables...",
+				"Syncing server replication cache...",
+				"Verifying session integrity...",
+				"Optimizing memory allocation...",
+				"Almost ready..."
+			}
+		})
+
+		if ScreenGui.Parent then
+			StatusTextLabel.Text = "Complete."
+			PillText.Text = "READY"
+		end
+	end)
+end
+
+ConfirmStepBtn.MouseButton1Click:Connect(function()
+	if not FirstConfirmEnabled or loadingStarted then return end
+
+	if countdownThread then
+		task.cancel(countdownThread)
+		countdownThread = nil
+	end
+
+	FinalConfirmEnabled = false
+	AreYouSureFrame.Visible = true
+	FinalConfirmBtn.BackgroundColor3 = Color3.fromRGB(16, 23, 34)
+	FinalConfirmBtn.TextColor3 = Color3.fromRGB(95, 110, 128)
+	FinalConfirmBtn.Text = "CONFIRM (5S)"
+
+	countdownThread = task.spawn(function()
+		for secondsLeft = 5, 1, -1 do
+			if not ScreenGui.Parent or not AreYouSureFrame.Visible or loadingStarted then return end
+			FinalConfirmBtn.Text = "CONFIRM (" .. tostring(secondsLeft) .. "S)"
+			task.wait(1)
+		end
+
+		if ScreenGui.Parent and AreYouSureFrame.Visible and not loadingStarted then
+			FinalConfirmEnabled = true
+			FinalConfirmBtn.BackgroundColor3 = Color3.fromRGB(0, 155, 255)
+			FinalConfirmBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+			FinalConfirmBtn.Text = "CONFIRM"
+		end
+	end)
+end)
+
+AreYouSureBtn.MouseButton1Click:Connect(function()
+	if not FinalConfirmEnabled then
+		AreYouSureBtn.Text = "WAIT 5 SECONDS..."
+		task.wait(0.8)
+		if AreYouSureFrame.Visible and not FinalConfirmEnabled then
+			AreYouSureBtn.Text = "ARE YOU SURE?"
+		end
+	else
+		StartLoadingSequence()
+	end
+end)
+
+FinalConfirmBtn.MouseButton1Click:Connect(function()
+	if not FinalConfirmEnabled or loadingStarted then return end
+	StartLoadingSequence()
+end)
+
+local targetScale = UpdateResponsiveScale()
+MainFrame.Visible = true
+TweenService:Create(BlackBackdrop, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+	BackgroundTransparency = 0
+}):Play()
+TweenService:Create(UIScale, TweenInfo.new(0.55, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+	Scale = targetScale
+}):Play()
+
+if workspace.CurrentCamera then
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+		if ScreenGui.Parent then
+			UIScale.Scale = UpdateResponsiveScale()
+		end
+	end)
+end
+
+task.spawn(function()
+	while ScreenGui.Parent do
+		TweenService:Create(StatusDot, TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+			BackgroundTransparency = 0.65
+		}):Play()
+		task.wait(0.7)
+		TweenService:Create(StatusDot, TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+			BackgroundTransparency = 0
+		}):Play()
+		task.wait(0.7)
+	end
+end)
+
+RunService.RenderStepped:Connect(function(dt)
+	if StatusCheckFrame.Visible then
+		CheckWheel.Rotation = (CheckWheel.Rotation + 360 * dt) % 360
+	end
+	if SpinnerContainer.Visible then
+		SpinnerRing.Rotation = (SpinnerRing.Rotation + 360 * dt) % 360
+	end
+end)
